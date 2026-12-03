@@ -64,10 +64,18 @@ final class PostSubmissionHandler
                 ],
             );
         } catch (Throwable $exception) {
-            if (function_exists('error_log')) {
-                error_log('VediSMM submission failed: ' . $exception->getMessage());
+            if (function_exists('set_transient') && function_exists('get_current_user_id')) {
+                $message = $exception->getCode() >= 400 && $exception->getCode() <= 599
+                    ? $exception->getMessage()
+                    : 'VediSMM could not send the content. Check the integration settings and try again.';
+                set_transient(self::noticeKey((int) get_current_user_id(), $postId), $message, 120);
             }
         }
+    }
+
+    public static function noticeKey(int $userId, int $postId): string
+    {
+        return 'vedismm_notice_' . $userId . '_' . $postId;
     }
 
     /** @return array{shorten_links: bool, add_source: bool} */

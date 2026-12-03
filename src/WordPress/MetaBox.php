@@ -28,6 +28,19 @@ final class MetaBox
         $sourceLabel = self::escape(self::translate('Add network source'));
         $sourceHelp = self::escape(self::translate('If utm_source is absent, add utm_source=<network> and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=<network>.'));
         $postId = is_object($post) ? (int) ($post->ID ?? 0) : 0;
+        if ($postId > 0 && function_exists('get_transient') && function_exists('delete_transient') && function_exists('get_current_user_id')) {
+            $key = PostSubmissionHandler::noticeKey((int) get_current_user_id(), $postId);
+            $notice = get_transient($key);
+            if (is_string($notice) && $notice !== '') {
+                delete_transient($key);
+                echo '<p role="alert">' . self::escape(self::translate($notice)) . '</p>';
+            }
+        }
+
+        echo '<p><a href="https://vedismm.ru/app/accounts">' . self::escape(self::translate('Connected accounts')) . '</a> · ';
+        echo '<a href="https://vedismm.ru/app/calendar">' . self::escape(self::translate('Calendar')) . '</a> · ';
+        echo '<a href="https://vedismm.ru/app/calendar/import">' . self::escape(self::translate('Import CSV')) . '</a></p>';
+
         $saved = $postId > 0 && function_exists('get_post_meta')
             ? get_post_meta($postId, '_vedismm_tracking', true)
             : [];
