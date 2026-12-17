@@ -104,12 +104,13 @@ final class PostSubmissionHandler
         return 'vedismm_notice_' . $userId . '_' . $postId;
     }
 
-    /** @return array{shorten_links: bool, add_source: bool} */
+    /** @return array{shorten_links: bool, add_source: bool, vk_message_button?: bool} */
     public static function normalizeTracking(array $tracking): array
     {
         $shortenLinks = self::checked($tracking['shorten_links'] ?? false);
 
         return [
+            ...(self::checked($tracking['vk_message_button'] ?? false) ? ['vk_message_button' => true] : []),
             'shorten_links' => $shortenLinks,
             'add_source' => $shortenLinks && self::checked($tracking['add_source'] ?? false),
         ];

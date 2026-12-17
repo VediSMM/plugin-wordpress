@@ -1,4 +1,4 @@
-# VediSMM for WordPress 1.3.0
+# VediSMM for WordPress 1.4.0
 
 Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
@@ -14,3 +14,7 @@ The plugin sends the current title, text, permalink and link options to https://
 ## Development
 
 Run `composer test`, `php tests/ApiProblemTest.php`, `composer phpstan` and `bash tests/smoke.sh`. After editing translations rebuild the bundled catalog with `msgfmt -o languages/vedismm-ru_RU.mo languages/vedismm-ru_RU.po`.
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.

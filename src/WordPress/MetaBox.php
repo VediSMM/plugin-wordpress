@@ -51,6 +51,10 @@ final class MetaBox
                     <?php if ($admin): ?><a href="<?= esc_url(SettingsPage::url()) ?>"><?= esc_html__('Settings', 'vedismm') ?></a><?php endif; ?></p>
             <?php endif; ?>
             <p><?= esc_html__('The draft includes the title, text and post link. Choose networks and publishing time in VediSMM.', 'vedismm') ?></p>
+            <label><input type="checkbox" name="vedismm_tracking[vk_message_button]" value="1"
+                aria-describedby="vedismm-vk-help" <?= checked($tracking['vk_message_button'] ?? false, true, false) ?>>
+                <?= esc_html__('VK “Message community” button', 'vedismm') ?></label>
+            <p class="description" id="vedismm-vk-help"><?= esc_html__('Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM.', 'vedismm') ?></p>
             <details <?= $tracking['shorten_links'] ? 'open' : '' ?>>
                 <summary><?= esc_html__('Links and UTM tags', 'vedismm') ?></summary>
                 <label><input type="checkbox" name="vedismm_tracking[shorten_links]" id="vedismm-shorten-links" value="1"
