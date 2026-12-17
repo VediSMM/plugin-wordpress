@@ -1,45 +1,16 @@
-# VediSMM for WordPress Guide
+# VediSMM for WordPress 1.3.0
 
-VediSMM for WordPress lets editors send posts and pages to VediSMM without exposing the API token to the browser.
+Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
-## Setup
+1. Upload the release ZIP under Plugins, install it and activate VediSMM.
+2. As a site administrator open Settings → VediSMM. [Create an API token](https://vedismm.ru/app/api) with `posts:read` and `posts:write`.
+3. Paste the token and select **Verify and save**. Verification reads one item from the posts list without retaining the result. The token stays in a server-side option. Leave the field empty to verify again. A failed replacement preserves the old token.
+4. Open a post or page. In the VediSMM panel choose **Create draft in VediSMM** then **Open draft**. Select networks, attach images and schedule in VediSMM.
 
-1. Install and activate the plugin.
-2. Open Settings -> VediSMM.
-3. Paste a VediSMM API token from your VediSMM account.
-4. Leave the token field empty on later saves to keep the existing token.
+The plugin sends the current title, text, permalink and link options to https://vedismm.ru/api/v1 only on explicit request. Save changed permalinks first. Images are not uploaded. Disconnect removes the local token. To revoke access, delete that token in VediSMM too.
 
-## Editorial Flow
+## Tracking and retries
 
-- Create draft sends the current WordPress content to VediSMM and keeps it as a draft.
-- Schedule first creates a draft, then schedules that draft for the selected time.
-- Publish first creates a draft, then queues an explicit VediSMM publish job.
+Shortening creates one short link per network. Source tracking requires shortening and adds the network to utm_source, or to utm_term if utm_source is already set. Both options are off by default.
 
-Saving a WordPress post never publishes automatically.
-The **Send to VediSMM** button submits through WordPress's native `save_post`
-hook after nonce and `edit_post` capability validation. It persists and
-restores the two tracking choices; an ordinary save without that explicit
-button does not call the API.
-
-## Tracking Links
-
-The VediSMM box has **Shorten links** and **Add network source** checkboxes.
-Both are off by default. Source attribution is enabled only while shortening is
-enabled; turning shortening off also clears and disables the source option.
-The plugin sends these values only under `options.tracking`, does not rewrite
-the editor's URLs, and stores no generated-link state.
-
-VediSMM creates a separate short link for each target network. With source
-attribution enabled, if a non-empty `utm_source` is absent, VediSMM adds
-`utm_source=<network>` and preserves an existing `utm_term`. If `utm_source`
-exists, VediSMM preserves it and replaces every existing `utm_term` (or adds
-one) with exactly one `utm_term=<network>`. Other query parameters, encoded
-values, their order, and the fragment remain unchanged.
-
-## Calendar readiness and CSV import
-
-Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to review which scheduled destinations may need attention. Use [CSV import](https://vedismm.ru/app/calendar/import) for full content plans. This integration continues to send individual CMS entries.
-
-If VediSMM reports an inactive social account, open [Connected accounts](https://vedismm.ru/app/accounts), confirm the affected destination, and reconnect it if requested. Then recheck the calendar or recover only copies that VediSMM confirmed were skipped. An invalid integration API token or missing API scope is corrected in the CMS configuration, while a temporary social-network outage should be checked again later. The integration does not retry already delivered posts.
-
-For a custom batch integration, use the [REST API reference](https://vedismm.ru/docs/api) to preview the calendar import and confirm the validated plan separately.
+Retries of identical content and revision reuse the same idempotency key. If the service did not confirm a draft, check your workspace before retrying. Ask an administrator to check the token permissions if access was denied.

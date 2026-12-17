@@ -154,7 +154,7 @@ wp_submission_check('draft request carries body, token and stable idempotency ke
     $calls[0]['method'] === 'POST'
     && $calls[0]['path'] === '/posts'
     && $calls[0]['headers']['Authorization'] === 'Bearer secret-token'
-    && $calls[0]['headers']['Idempotency-Key'] === 'cms:install-abc:post:42:7:draft'
+    && preg_match('/^cms:install-abc:post:42:7:draft:[0-9a-f]{16}$/', $calls[0]['headers']['Idempotency-Key']) === 1
     && $calls[0]['body'] === [
         'title' => 'Launch & update',
         'content' => 'Body text',
@@ -209,7 +209,11 @@ wp_submission_check('submission result exposes safe audit metadata',
 
 $sameKey = $service->submit($post, $targets, $context + ['action' => 'draft'])->idempotencyKey;
 wp_submission_check('duplicate submission reuses the same stable idempotency key',
-    $sameKey === 'cms:install-abc:post:42:7:draft');
+    $sameKey === $draftResult->idempotencyKey);
+$changed = array_replace($post, ['post_title' => 'Edited title']);
+wp_submission_check('unsaved edits get a distinct idempotency key', $service->submit(
+    $changed, $targets, $context + ['action' => 'draft']
+)->idempotencyKey !== $sameKey);
 
 try {
     $service->submit($post, $targets, ['can_publish' => false, 'nonce_valid' => true, 'revision' => 7, 'action' => 'draft']);
@@ -262,7 +266,7 @@ if (!function_exists('wp_verify_nonce')) {
     function wp_verify_nonce(mixed $nonce, string $action): int|false
     {
         global $wpNonceValid;
-        return $wpNonceValid && $nonce === 'valid-nonce' && $action === \VediSMM\WordPress\WordPress\MetaBox::NONCE_ACTION ? 1 : false;
+        return $wpNonceValid && $nonce === 'valid-nonce' && $action === \VediSMM\WordPress\WordPress\MetaBox::NONCE_ACTION . '_42' ? 1 : false;
     }
 }
 if (!function_exists('current_user_can')) {
@@ -358,6 +362,17 @@ if (!function_exists('wp_nonce_field')) {
     }
 }
 
+function get_option($name, $default = '') { return $name === 'vedismm_token' ? 'test-token' : $default; }
+function get_current_user_id() { return 1; }
+function get_transient($name) { return false; }
+function esc_html__($text, $domain) { return $text; }
+function esc_attr__($text, $domain) { return $text; }
+function __($text, $domain) { return $text; }
+function esc_attr($text) { return $text; }
+function esc_url($text) { return $text; }
+function admin_url($text) { return $text; }
+function checked($checked, $value, $display) { return $checked ? ' checked' : ''; }
+
 $wpMeta[42]['_vedismm_tracking'] = ['shorten_links' => true, 'add_source' => true];
 ob_start();
 (new $metaboxClass())->render((object) ['ID' => 42]);
@@ -371,7 +386,7 @@ wp_submission_check('tracking controls are native accessible dependent checkboxe
     && str_contains($metabox, 'utm_source')
     && str_contains($metabox, 'utm_term')
     && str_contains($metabox, 'name="vedismm_submit_action"')
-    && str_contains($metabox, 'type="submit"')
+    && str_contains($metabox, 'type="button"')
     && substr_count($metabox, ' checked') >= 2
     && str_contains($metabox, $metaboxClass::NONCE_ACTION),
     $metabox);

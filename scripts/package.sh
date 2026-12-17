@@ -38,7 +38,7 @@ done
 
 grep -q 'Plugin Name: VediSMM' "$ROOT/vedismm.php" || fail "missing WordPress plugin header"
 grep -q 'Text Domain: vedismm' "$ROOT/vedismm.php" || fail "missing text domain header"
-grep -q 'Stable tag: 1.2.0' "$ROOT/readme.txt" || fail "missing readme stable tag"
+grep -q 'Stable tag: 1.3.0' "$ROOT/readme.txt" || fail "missing readme stable tag"
 grep -q 'VediSMM account' "$ROOT/readme.txt" || fail "missing external account disclosure"
 
 rm -f "$ZIP_PATH"
@@ -46,9 +46,12 @@ mkdir -p "$STAGE_DIR/vendor" "$DIST_DIR"
 cp "$ROOT/vedismm.php" "$STAGE_DIR/vedismm.php"
 cp "$ROOT/uninstall.php" "$STAGE_DIR/uninstall.php"
 cp "$ROOT/readme.txt" "$STAGE_DIR/readme.txt"
+cp -R "$ROOT/assets" "$STAGE_DIR/assets"
 cp -R "$ROOT/src" "$STAGE_DIR/src"
 cp -R "$ROOT/languages" "$STAGE_DIR/languages"
 
+test -s "$STAGE_DIR/languages/vedismm-ru_RU.mo" || fail "missing compiled Russian translation"
+test -s "$STAGE_DIR/assets/vedi.png" || fail "missing icon"
 cat > "$STAGE_DIR/vendor/autoload.php" <<'PHP'
 <?php
 spl_autoload_register(static function (string $class): void {

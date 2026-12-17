@@ -13,6 +13,15 @@ final class VediSMMGateway
 {
     private Closure $transport;
 
+    public function verify(): void
+    {
+        $response = $this->request('GET', '/posts?limit=1', [], []);
+        $posts = $response['body']['data'] ?? null;
+        if ($response['status'] !== 200 || !is_array($posts) || !array_is_list($posts)) {
+            throw new RuntimeException('Unexpected API response');
+        }
+    }
+
     /** @param callable(array<string,mixed>): array<string,mixed> $transport */
     public function __construct(
         private readonly string $token,

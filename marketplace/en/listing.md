@@ -1,13 +1,10 @@
-# VediSMM for WordPress
+# VediSMM for WordPress 1.3.0
 
-Send WordPress posts and pages to VediSMM as drafts, scheduled posts, or explicit publish jobs.
+Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
-The plugin maps WordPress title, content, permalink, selected VediSMM accounts, groups, and media references into the VediSMM DraftInput contract. It requires a VediSMM account and sends server-side requests to `https://vedismm.ru/api/v1`.
+1. Upload the release ZIP under Plugins, install it and activate VediSMM.
+2. As a site administrator open Settings → VediSMM. [Create an API token](https://vedismm.ru/app/api) with `posts:read` and `posts:write`.
+3. Paste the token and select **Verify and save**. Verification reads one item from the posts list without retaining the result. The token stays in a server-side option. Leave the field empty to verify again. A failed replacement preserves the old token.
+4. Open a post or page. In the VediSMM panel choose **Create draft in VediSMM** then **Open draft**. Select networks, attach images and schedule in VediSMM.
 
-Highlights:
-
-- Default action creates a draft only.
-- Scheduling and publishing are explicit editor actions.
-- API token is stored server-side and never rendered back to the browser.
-- Stable idempotency keys prevent duplicate submissions.
-- English and Russian documentation included.
+The plugin sends the current title, text, permalink and link options to https://vedismm.ru/api/v1 only on explicit request. Save changed permalinks first. Images are not uploaded. Disconnect removes the local token. To revoke access, delete that token in VediSMM too.

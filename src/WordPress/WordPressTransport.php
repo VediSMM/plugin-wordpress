@@ -20,9 +20,10 @@ final class WordPressTransport
             [
                 'method' => (string) ($request['method'] ?? 'POST'),
                 'headers' => is_array($request['headers'] ?? null) ? $request['headers'] : [],
-                'body' => function_exists('wp_json_encode')
+                'redirection' => 0,
+                'body' => ($request['method'] ?? 'POST') === 'GET' ? null : (function_exists('wp_json_encode')
                     ? wp_json_encode($request['body'] ?? [])
-                    : json_encode($request['body'] ?? [], JSON_THROW_ON_ERROR),
+                    : json_encode($request['body'] ?? [], JSON_THROW_ON_ERROR)),
                 'timeout' => 20,
             ],
         );

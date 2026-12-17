@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace VediSMM\WordPress\WordPress;
 
 use Throwable;
-use VediSMM\WordPress\Api\VediSMMGateway;
 use VediSMM\WordPress\Application\SubmissionService;
 
 final class PostSubmissionHandler
@@ -17,8 +16,36 @@ final class PostSubmissionHandler
     public function register(): void
     {
         if (function_exists('add_action')) {
+            add_action('wp_ajax_vedismm_draft', [$this, 'ajax']);
             add_action('save_post', [$this, 'handle'], 10, 3);
         }
+    }
+
+    public function ajax(): void
+    {
+        $postId = absint($_POST['post_id'] ?? 0);
+        $post = $postId ? get_post($postId) : null;
+        if (!$this->isExplicitSubmission($postId, $post)) {
+            wp_send_json_error(['message' => __('You cannot edit this post or your session expired. Reload the page.', 'vedismm')], 403);
+        }
+        $post = clone $post;
+        foreach (['editor_title' => 'post_title', 'editor_content' => 'post_content'] as $input => $field) {
+            if (is_string($_POST[$input] ?? null)) {
+                $post->$field = wp_unslash($_POST[$input]);
+            }
+        }
+        if (trim($post->post_title . wp_strip_all_tags($post->post_content)) === '') {
+            wp_send_json_error(['message' => __('Add a title or text before creating a draft.', 'vedismm')], 422);
+        }
+        try {
+            $id = $this->send($postId, $post);
+        } catch (Throwable $error) {
+            wp_send_json_error(['message' => $this->message($error)], 400);
+        }
+        wp_send_json_success([
+            'message' => __('Draft created. Nothing was published to social networks.', 'vedismm'),
+            'url' => 'https://vedismm.ru/app/posts/' . $id . '/edit',
+        ]);
     }
 
     public function handle(int $postId, mixed $post, mixed $update): void
@@ -26,51 +53,50 @@ final class PostSubmissionHandler
         if (!$this->isExplicitSubmission($postId, $post)) {
             return;
         }
-
-        $tracking = self::normalizeTracking(is_array($_POST['vedismm_tracking'] ?? null)
-            ? $_POST['vedismm_tracking']
-            : []);
-        if (function_exists('update_post_meta')) {
-            update_post_meta($postId, '_vedismm_tracking', $tracking);
-        }
-
-        $service = $this->submissionService ?? $this->createSubmissionService();
-        if (!$service instanceof SubmissionService) {
-            return;
-        }
-
-        $targets = is_array($_POST['vedismm_targets'] ?? null) ? $_POST['vedismm_targets'] : [];
-        $revision = self::revision($post);
-
         try {
-            $service->submit(
-                [
-                    'ID' => $postId,
-                    'post_title' => is_object($post) ? (string) ($post->post_title ?? '') : '',
-                    'post_content' => is_object($post) ? (string) ($post->post_content ?? '') : '',
-                    'permalink' => function_exists('get_permalink') ? (string) get_permalink($postId) : null,
-                ],
-                [
-                    'account_ids' => is_array($targets['account_ids'] ?? null) ? $targets['account_ids'] : [],
-                    'group_ids' => is_array($targets['group_ids'] ?? null) ? $targets['group_ids'] : [],
-                    'media_ids' => is_array($targets['media_ids'] ?? null) ? $targets['media_ids'] : [],
-                ],
-                [
-                    'can_publish' => true,
-                    'nonce_valid' => true,
-                    'revision' => $revision,
-                    'action' => 'draft',
-                    'tracking' => $tracking,
-                ],
-            );
-        } catch (Throwable $exception) {
-            if (function_exists('set_transient') && function_exists('get_current_user_id')) {
-                $message = $exception->getCode() >= 400 && $exception->getCode() <= 599
-                    ? $exception->getMessage()
-                    : 'VediSMM could not send the content. Check the integration settings and try again.';
-                set_transient(self::noticeKey((int) get_current_user_id(), $postId), $message, 120);
-            }
+            $this->send($postId, $post);
+            $message = __('Draft created. Nothing was published to social networks.', 'vedismm');
+        } catch (Throwable $error) {
+            $message = $this->message($error);
         }
+        if (function_exists('set_transient')) {
+            set_transient(self::noticeKey(get_current_user_id(), $postId), $message, 120);
+        }
+    }
+
+    private function message(Throwable $error): string
+    {
+        if ($error->getCode() === 401) {
+            delete_option('vedismm_verified');
+        }
+        return SettingsPage::problem((int) $error->getCode());
+    }
+
+    private function send(int $postId, object $post): int
+    {
+        $tracking = self::normalizeTracking(is_array($_POST['vedismm_tracking'] ?? null) ? $_POST['vedismm_tracking'] : []);
+        $service = $this->submissionService ?? $this->createSubmissionService();
+        if (!$service) {
+            throw new \RuntimeException('Missing token', 401);
+        }
+        $item = [
+            'ID' => $postId,
+            'post_title' => (string) ($post->post_title ?? ''),
+            'post_content' => (string) ($post->post_content ?? ''),
+            'permalink' => get_permalink($postId) ?: null,
+        ];
+        $result = $service->submit($item, [], [
+            'can_publish' => true,
+            'nonce_valid' => true,
+            'revision' => self::revision($post),
+            'action' => 'draft',
+            'tracking' => $tracking,
+        ]);
+        if ($result->postId <= 0 || $result->status !== 'draft') {
+            throw new \RuntimeException('Invalid draft response');
+        }
+        update_post_meta($postId, '_vedismm_tracking', $tracking);
+        return $result->postId;
     }
 
     public static function noticeKey(int $userId, int $postId): string
@@ -105,7 +131,7 @@ final class PostSubmissionHandler
             return false;
         }
         if (!function_exists('wp_verify_nonce')
-            || wp_verify_nonce($_POST['vedismm_nonce'] ?? '', MetaBox::NONCE_ACTION) === false) {
+            || wp_verify_nonce($_POST['vedismm_nonce'] ?? '', MetaBox::NONCE_ACTION . '_' . $postId) === false) {
             return false;
         }
 
@@ -127,15 +153,7 @@ final class PostSubmissionHandler
         if ($installationId === '') {
             $installationId = substr(hash('sha256', (string) get_option('siteurl', 'wordpress')), 0, 24);
         }
-        $configuredBaseUrl = getenv('VEDISMM_API_BASE_URL');
-        $baseUrl = is_string($configuredBaseUrl) && trim($configuredBaseUrl) !== ''
-            ? trim($configuredBaseUrl)
-            : 'https://vedismm.ru/api/v1';
-
-        return new SubmissionService(
-            new VediSMMGateway($token, new WordPressTransport(), $baseUrl),
-            $installationId,
-        );
+        return new SubmissionService(SettingsPage::gateway($token), $installationId);
     }
 
     private static function checked(mixed $value): bool

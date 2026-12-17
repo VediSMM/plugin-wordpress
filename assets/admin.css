@@ -1,0 +1,13 @@
+.vedismm-settings { max-width: 640px; }
+.vedismm-settings .regular-text { max-width:100%; }
+.vedismm-logo { vertical-align:middle; margin-inline-end:8px; }
+.vedismm-settings .vedismm-logo { width:32px; height:32px; }
+#vedismm .vedismm-panel { display:flex; flex-direction:column; gap:14px; padding:4px 0 10px; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+#vedismm .vedismm-panel p { margin:0; }
+#vedismm .vedismm-panel .button { align-self:flex-start; white-space:normal; height:auto; line-height:1.5; padding-block:9px; max-width:100%; }
+#vedismm .vedismm-panel summary { cursor:pointer; font-weight:500; }
+#vedismm .vedismm-panel label { display:block; margin:12px 0 5px; }
+#vedismm .vedismm-ok { display:flex; align-items:center; gap:6px; color:#17623b; }
+#vedismm .vedismm-links { display:flex; flex-wrap:wrap; gap:6px 14px; border-top:1px solid #ddd; padding-top:12px; }
+#vedismm .vedismm-result:empty, #vedismm .vedismm-panel [hidden] { display:none; }
+#vedismm .vedismm-error { color:#992126; }

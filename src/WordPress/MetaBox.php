@@ -10,69 +10,69 @@ final class MetaBox
 
     public function register(): void
     {
-        if (function_exists('add_meta_box')) {
-            foreach (['post', 'page'] as $screen) {
-                add_meta_box('vedismm', 'VediSMM', [$this, 'render'], $screen, 'side');
-            }
-        }
+        $title = '<span>' . Plugin::logo() . esc_html__('VediSMM', 'vedismm') . '</span>';
+        add_meta_box('vedismm', $title, [$this, 'render'], ['post', 'page'], 'side');
     }
 
     public function render(mixed $post = null): void
     {
-        if (function_exists('wp_nonce_field')) {
-            wp_nonce_field(self::NONCE_ACTION, 'vedismm_nonce');
+        $id = (int) ($post->ID ?? 0);
+        $token = (string) get_option('vedismm_token', '');
+        $admin = current_user_can('manage_options');
+        if ($token === '') { ?>
+            <div class="vedismm-panel">
+                <?php if ($admin): ?>
+                    <p><?= esc_html__('To create drafts from WordPress posts, enter an API token in VediSMM settings.', 'vedismm') ?></p>
+                    <a class="button button-primary" href="<?= esc_url(SettingsPage::url()) ?>"><?= esc_html__('Open settings', 'vedismm') ?></a>
+                    <a href="<?= esc_url(SettingsPage::TOKENS) ?>" target="_blank" rel="noopener noreferrer"><?= esc_html__('Where can I get a token?', 'vedismm') ?></a>
+                <?php else: ?>
+                    <p><?= esc_html__('Ask a site administrator to connect VediSMM.', 'vedismm') ?></p>
+                <?php endif; ?>
+            </div>
+            <?php return;
         }
-
-        $shortenLabel = self::escape(self::translate('Shorten links'));
-        $shortenHelp = self::escape(self::translate('Create a separate short link automatically for each target network.'));
-        $sourceLabel = self::escape(self::translate('Add network source'));
-        $sourceHelp = self::escape(self::translate('If utm_source is absent, add utm_source=<network> and preserve existing utm_term. If utm_source exists, preserve it and replace or add one utm_term=<network>.'));
-        $postId = is_object($post) ? (int) ($post->ID ?? 0) : 0;
-        if ($postId > 0 && function_exists('get_transient') && function_exists('delete_transient') && function_exists('get_current_user_id')) {
-            $key = PostSubmissionHandler::noticeKey((int) get_current_user_id(), $postId);
-            $notice = get_transient($key);
-            if (is_string($notice) && $notice !== '') {
-                delete_transient($key);
-                echo '<p role="alert">' . self::escape(self::translate($notice)) . '</p>';
-            }
-        }
-
-        echo '<p><a href="https://vedismm.ru/app/accounts">' . self::escape(self::translate('Connected accounts')) . '</a> · ';
-        echo '<a href="https://vedismm.ru/app/calendar">' . self::escape(self::translate('Calendar')) . '</a> · ';
-        echo '<a href="https://vedismm.ru/app/calendar/import">' . self::escape(self::translate('Import CSV')) . '</a></p>';
-
-        $saved = $postId > 0 && function_exists('get_post_meta')
-            ? get_post_meta($postId, '_vedismm_tracking', true)
-            : [];
+        $saved = get_post_meta($id, '_vedismm_tracking', true);
         $tracking = PostSubmissionHandler::normalizeTracking(is_array($saved) ? $saved : []);
-        $shortenChecked = $tracking['shorten_links'] ? ' checked' : '';
-        $sourceChecked = $tracking['add_source'] ? ' checked' : '';
-        $sourceDisabled = $tracking['shorten_links'] ? '' : ' aria-disabled="true" disabled';
-
-        echo '<fieldset class="vedismm-tracking-options">';
-        echo '<legend>' . self::escape(self::translate('Tracking links')) . '</legend>';
-        echo '<p><label for="vedismm-shorten-links">';
-        echo '<input type="checkbox" id="vedismm-shorten-links" name="vedismm_tracking[shorten_links]" value="1" aria-describedby="vedismm-shorten-links-help"' . $shortenChecked . '> ';
-        echo $shortenLabel . '</label></p>';
-        echo '<p class="description" id="vedismm-shorten-links-help">' . $shortenHelp . '</p>';
-        echo '<p><label for="vedismm-add-source">';
-        echo '<input type="checkbox" id="vedismm-add-source" name="vedismm_tracking[add_source]" value="1" aria-describedby="vedismm-add-source-help"' . $sourceChecked . $sourceDisabled . '> ';
-        echo $sourceLabel . '</label></p>';
-        echo '<p class="description" id="vedismm-add-source-help">' . $sourceHelp . '</p>';
-        echo '</fieldset>';
-        echo '<script>(function(){var shorten=document.getElementById("vedismm-shorten-links");var source=document.getElementById("vedismm-add-source");if(!shorten||!source){return;}function sync(){var disabled=!shorten.checked;source.disabled=disabled;source.setAttribute("aria-disabled",disabled?"true":"false");if(disabled){source.checked=false;}}shorten.addEventListener("change",sync);sync();}());</script>';
-        echo '<button type="submit" class="button button-primary" name="vedismm_submit_action" value="draft">' . self::escape(self::translate('Send to VediSMM')) . '</button>';
-    }
-
-    private static function translate(string $text): string
-    {
-        return function_exists('__') ? (string) __($text, 'vedismm') : $text;
-    }
-
-    private static function escape(string $text): string
-    {
-        return function_exists('esc_html')
-            ? (string) esc_html($text)
-            : htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $verified = SettingsPage::verified($token);
+        $key = PostSubmissionHandler::noticeKey(get_current_user_id(), $id);
+        $notice = get_transient($key);
+        if ($notice !== false) {
+            delete_transient($key);
+        }
+        ?>
+        <div class="vedismm-panel" data-vedismm-post="<?= $id ?>"
+             data-busy="<?= esc_attr__('Creating draft…', 'vedismm') ?>"
+             data-failed="<?= esc_attr(SettingsPage::problem(0)) ?>">
+            <?php wp_nonce_field(self::NONCE_ACTION . '_' . $id, 'vedismm_nonce', false); ?>
+            <?php if ($verified): ?>
+                <p class="vedismm-ok"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?= esc_html__('VediSMM connected', 'vedismm') ?></p>
+            <?php else: ?>
+                <p><?= esc_html__('Token saved. Verify the connection.', 'vedismm') ?>
+                    <?php if ($admin): ?><a href="<?= esc_url(SettingsPage::url()) ?>"><?= esc_html__('Settings', 'vedismm') ?></a><?php endif; ?></p>
+            <?php endif; ?>
+            <p><?= esc_html__('The draft includes the title, text and post link. Choose networks and publishing time in VediSMM.', 'vedismm') ?></p>
+            <details <?= $tracking['shorten_links'] ? 'open' : '' ?>>
+                <summary><?= esc_html__('Links and UTM tags', 'vedismm') ?></summary>
+                <label><input type="checkbox" name="vedismm_tracking[shorten_links]" id="vedismm-shorten-links" value="1"
+                    aria-describedby="vedismm-shorten-links-help" <?= checked($tracking['shorten_links'], true, false) ?>>
+                    <?= esc_html__('Shorten links', 'vedismm') ?></label>
+                <p class="description" id="vedismm-shorten-links-help"><?= esc_html__('Create a separate short link for each network.', 'vedismm') ?></p>
+                <label><input type="checkbox" name="vedismm_tracking[add_source]" id="vedismm-add-source" value="1"
+                    aria-describedby="vedismm-add-source-help" <?= checked($tracking['add_source'], true, false) ?>
+                    <?= $tracking['shorten_links'] ? 'aria-disabled="false"' : 'aria-disabled="true" disabled' ?>>
+                    <?= esc_html__('Add network source', 'vedismm') ?></label>
+                <p class="description" id="vedismm-add-source-help"><?= esc_html__('Requires shortening. Add the network to utm_source or, if already set, to utm_term.', 'vedismm') ?></p>
+            </details>
+            <button type="button" class="button button-primary" name="vedismm_submit_action" value="draft"><?= esc_html__('Create draft in VediSMM', 'vedismm') ?></button>
+            <div class="vedismm-result" role="status" aria-live="polite"><?php if (is_string($notice)) echo esc_html($notice); ?></div>
+            <a class="vedismm-draft" hidden target="_blank" rel="noopener noreferrer"><?= esc_html__('Open draft', 'vedismm') ?></a>
+            <noscript><?= esc_html__('Enable JavaScript to create a draft.', 'vedismm') ?></noscript>
+            <div class="vedismm-links">
+                <a href="https://vedismm.ru/app/accounts" target="_blank" rel="noopener noreferrer"><?= esc_html__('Accounts', 'vedismm') ?></a>
+                <a href="https://vedismm.ru/app/calendar" target="_blank" rel="noopener noreferrer"><?= esc_html__('Calendar', 'vedismm') ?></a>
+                <a href="https://vedismm.ru/app/calendar/import" target="_blank" rel="noopener noreferrer"><?= esc_html__('Import CSV', 'vedismm') ?></a>
+            </div>
+        </div>
+        <?php
     }
 }

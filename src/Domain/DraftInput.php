@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace VediSMM\WordPress\Domain;
 
-final readonly class DraftInput
+final class DraftInput
 {
-    public string $title;
-    public string $content;
-    public ?string $link;
+    public readonly string $title;
+    public readonly string $content;
+    public readonly ?string $link;
     /** @var array<int,int> */
-    public array $accountIds;
+    public readonly array $accountIds;
     /** @var array<int,int> */
-    public array $groupIds;
+    public readonly array $groupIds;
     /** @var array<int,int> */
-    public array $mediaIds;
-    public bool $shortenLinks;
-    public bool $addSource;
+    public readonly array $mediaIds;
+    public readonly bool $shortenLinks;
+    public readonly bool $addSource;
 
     /** @param array<int,mixed> $accountIds @param array<int,mixed> $groupIds @param array<int,mixed> $mediaIds */
     public function __construct(

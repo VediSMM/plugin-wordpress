@@ -45,3 +45,21 @@ if (($accepted['body']['data']['id'] ?? null) !== 5) {
     exit(1);
 }
 echo "VediSMM API problem compatibility passed.\n";
+
+foreach ([[200, ['data' => []], true], [200, [], false], [401, [], false], [403, [], false], [503, [], false]] as [$status, $body, $expected]) {
+    $seen = [];
+    $gateway = new VediSMMGateway('fixture', static function ($request) use (&$seen, $status, $body) {
+        $seen[] = [$request['method'], $request['path']];
+        return compact('status', 'body');
+    });
+    try {
+        $gateway->verify();
+        $ok = true;
+    } catch (RuntimeException) {
+        $ok = false;
+    }
+    if ($expected !== $ok || $seen !== [['GET', '/posts?limit=1']]) {
+        throw new RuntimeException('Token verification must only read a valid posts response.');
+    }
+}
+echo "Token verification passed.\n";

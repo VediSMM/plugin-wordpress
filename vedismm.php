@@ -2,8 +2,8 @@
 /**
  * Plugin Name: VediSMM
  * Plugin URI: https://vedismm.ru/
- * Description: Send WordPress content to VediSMM as drafts, scheduled posts, or explicit publish jobs.
- * Version: 1.2.0
+ * Description: Create a VediSMM draft from a WordPress post or page. Choose networks and publishing time in VediSMM.
+ * Version: 1.3.0
  * Author: VediSMM
  * License: MIT
  * Text Domain: vedismm
@@ -15,6 +15,9 @@ declare(strict_types=1);
 if (!defined('ABSPATH')) {
     exit;
 }
+
+define('VEDISMM_FILE', __FILE__);
+define('VEDISMM_VERSION', '1.3.0');
 
 spl_autoload_register(static function (string $class): void {
     $prefix = 'VediSMM\\WordPress\\';

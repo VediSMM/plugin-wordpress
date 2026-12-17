@@ -33,6 +33,8 @@ final class SubmissionService
         $tracking = is_array($context['tracking'] ?? null) ? $context['tracking'] : [];
         $draft = ContentMapper::fromPost($post, $targets, $tracking);
         $draftKey = Idempotency::forAction($this->installationId, 'post', $entityId, $revision, 'draft');
+        // Two different unsaved editor states can share the same WordPress modification time.
+        $draftKey .= ':' . substr(hash('sha256', json_encode($draft->toArray(), JSON_THROW_ON_ERROR)), 0, 16);
         $draftResponse = $this->gateway->createDraft($draft, $draftKey);
         $draftData = is_array($draftResponse['body']['data'] ?? null) ? $draftResponse['body']['data'] : [];
         $draftId = (int) ($draftData['id'] ?? 0);

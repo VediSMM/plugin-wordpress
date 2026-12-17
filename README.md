@@ -1,54 +1,16 @@
-# VediSMM for WordPress
+# VediSMM for WordPress 1.3.0
 
-VediSMM for WordPress connects WordPress editorial content to the VediSMM API at `https://vedismm.ru/api/v1`.
-The plugin will normalize CMS content into the shared `DraftInput` contract, create VediSMM drafts, and let an editor explicitly schedule or publish them.
+Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
-Status: `1.1.0`.
+1. Upload the release ZIP under Plugins, install it and activate VediSMM.
+2. As a site administrator open Settings → VediSMM. [Create an API token](https://vedismm.ru/app/api) with `posts:read` and `posts:write`.
+3. Paste the token and select **Verify and save**. Verification reads one item from the posts list without retaining the result. The token stays in a server-side option. Leave the field empty to verify again. A failed replacement preserves the old token.
+4. Open a post or page. In the VediSMM panel choose **Create draft in VediSMM** then **Open draft**. Select networks, attach images and schedule in VediSMM.
 
-## Planned Scope
+The plugin sends the current title, text, permalink and link options to https://vedismm.ru/api/v1 only on explicit request. Save changed permalinks first. Images are not uploaded. Disconnect removes the local token. To revoke access, delete that token in VediSMM too.
 
-- Store the VediSMM API token only in server-side WordPress configuration.
-- Map a WordPress content entity to `title`, `content`, `link`, `account_ids`, `group_ids`, and `media_ids`.
-- Create drafts with a stable CMS-scoped idempotency key.
-- Offer explicit draft, schedule, and publish actions. No automatic publish on content save.
-- Offer per-submission link shortening and network-source attribution controls, both off by default.
-- Redact credentials and API tokens from logs, UI, test output, and screenshots.
+[Guide](docs/en/guide.md) · [По-русски](README.ru.md)
 
-Tracking choices are sent only as `options.tracking.shorten_links` and
-`options.tracking.add_source`. Source attribution is available only while link
-shortening is enabled; disabling shortening forces source attribution off. The
-plugin sends original content and URLs unchanged and stores no generated-link
-state.
+## Development
 
-The **Send to VediSMM** submit button uses WordPress's native post-save hook,
-nonce, and `edit_post` capability check. It saves the two checkbox choices as
-post metadata so the next edit shows the same state; an ordinary post save does
-not contact VediSMM.
-
-When source attribution is enabled, VediSMM uses each target network key. If a
-non-empty `utm_source` is absent, it adds `utm_source=<network>` and preserves
-any existing `utm_term`. If `utm_source` exists, it is preserved and all
-existing `utm_term` values are replaced (or one is added) with exactly one
-`utm_term=<network>`. Other query parameters, encoded values, their order, and
-the fragment remain unchanged.
-
-## Local Development
-
-This repository is intentionally independent from the main VediSMM application repository.
-Use the shared CMS plugin contract fixtures from `docs/cms-plugin-contract.json` in the main repository until a packaged test fixture is released here.
-
-## Distribution
-
-The free public listing target is WordPress Plugin Directory: https://wordpress.org/plugins/
-Russian documentation is available in [README.ru.md](README.ru.md).
-
-Support: GitHub Issues.
-Security reports: use this repository's GitHub Security policy, not public issues.
-
-## Calendar readiness and CSV import
-
-Use the [VediSMM calendar](https://vedismm.ru/app/calendar) to review which scheduled destinations may need attention. Use [CSV import](https://vedismm.ru/app/calendar/import) for full content plans. This integration continues to send individual CMS entries.
-
-If VediSMM reports an inactive social account, open [Connected accounts](https://vedismm.ru/app/accounts), confirm the affected destination, and reconnect it if requested. Then recheck the calendar or recover only copies that VediSMM confirmed were skipped. An invalid integration API token or missing API scope is corrected in the CMS configuration, while a temporary social-network outage should be checked again later. The integration does not retry already delivered posts.
-
-For a custom batch integration, use the [REST API reference](https://vedismm.ru/docs/api) to preview the calendar import and confirm the validated plan separately.
+Run `composer test`, `php tests/ApiProblemTest.php`, `composer phpstan` and `bash tests/smoke.sh`. After editing translations rebuild the bundled catalog with `msgfmt -o languages/vedismm-ru_RU.mo languages/vedismm-ru_RU.po`.

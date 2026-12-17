@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+- Verified administrator settings, bundled Russian catalog, native editor panel, draft link and explicit AJAX creation.
+
 ## [1.2.0] - 2026-12-03
 
 - Link to the VediSMM calendar, CSV import and connected accounts in the CMS documentation.
