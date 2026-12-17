@@ -1,4 +1,4 @@
-# VediSMM for WordPress 1.3.0
+# VediSMM for WordPress 1.4.0
 
 Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
@@ -14,3 +14,7 @@ The plugin sends the current title, text, permalink and link options to https://
 Shortening creates one short link per network. Source tracking requires shortening and adds the network to utm_source, or to utm_term if utm_source is already set. Both options are off by default.
 
 Retries of identical content and revision reuse the same idempotency key. If the service did not confirm a draft, check your workspace before retrying. Ask an administrator to check the token permissions if access was denied.
+
+## VK “Message community” button
+
+Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.

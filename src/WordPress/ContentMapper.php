@@ -21,7 +21,8 @@ final class ContentMapper
             $targets['group_ids'] ?? [],
             $targets['media_ids'] ?? [],
             self::checked($tracking['shorten_links'] ?? false),
-            self::checked($tracking['add_source'] ?? false)
+            self::checked($tracking['add_source'] ?? false),
+            self::checked($tracking['vk_message_button'] ?? false)
         );
     }
 

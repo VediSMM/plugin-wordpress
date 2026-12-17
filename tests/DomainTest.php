@@ -166,4 +166,11 @@ $mappedDependent = $mapperClass::fromPost([], [], [
 wp_domain_check('WordPress mapper forces source off when shortening is off',
     $mappedDependent->toArray()['options']['tracking']['add_source'] === false);
 
+$buttonDraft = $mapperClass::fromPost([], [], ['vk_message_button' => '1'])->toArray();
+$plainDraft = $mapperClass::fromPost([], [], ['vk_message_button' => '0'])->toArray();
+wp_domain_check('VK community button is opt-in, top-level and independent of link tracking',
+    ($buttonDraft['vk_message_button'] ?? false) === true && !isset($plainDraft['vk_message_button'])
+    && !isset($buttonDraft['options']['tracking']['vk_message_button'])
+    && $buttonDraft['options'] === $plainDraft['options']);
+
 wp_domain_finish();
