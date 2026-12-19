@@ -154,6 +154,7 @@ wp_submission_check('draft request carries body, token and stable idempotency ke
     $calls[0]['method'] === 'POST'
     && $calls[0]['path'] === '/posts'
     && $calls[0]['headers']['Authorization'] === 'Bearer secret-token'
+    && $calls[0]['headers']['X-VediSMM-Client'] === 'plugin-wordpress'
     && preg_match('/^cms:install-abc:post:42:7:draft:[0-9a-f]{16}$/', $calls[0]['headers']['Idempotency-Key']) === 1
     && $calls[0]['body'] === [
         'title' => 'Launch & update',
