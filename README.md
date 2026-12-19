@@ -1,4 +1,4 @@
-# VediSMM for WordPress 1.4.0
+# VediSMM for WordPress 1.4.1
 
 Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
@@ -18,3 +18,7 @@ Run `composer test`, `php tests/ApiProblemTest.php`, `composer phpstan` and `bas
 ## VK “Message community” button
 
 Opt in when creating a draft. Choose a VK ID community with messages enabled and add 1–10 photos to the draft in VediSMM. The button opens the chat of the publishing community. The top-level `vk_message_button` flag is off by default and independent of link tracking. Check the VK preview before publishing.
+
+## Request limits
+
+Authenticated requests send `plugin-wordpress` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).

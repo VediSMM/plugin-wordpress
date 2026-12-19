@@ -1,4 +1,4 @@
-# VediSMM for WordPress 1.4.0
+# VediSMM for WordPress 1.4.1
 
 Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
