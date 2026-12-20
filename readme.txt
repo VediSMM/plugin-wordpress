@@ -4,7 +4,7 @@ Tags: social media, publishing, scheduling, autoposting, vedismm
 Requires at least: 7.0
 Tested up to: 7.0.2
 Requires PHP: 8.1
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: MIT
 License URI: https://opensource.org/license/mit/
 
@@ -23,7 +23,7 @@ Connect to https://vedismm.ru/api/v1 using an API token. The connection check re
 
 == Changelog ==
 
-= 1.4.1 =
+= 1.5.0 =
 * Connection settings, Russian translations, draft confirmation and a compact editor panel.
 
 = 1.2.0 =
