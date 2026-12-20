@@ -50,6 +50,7 @@ final class MetaBox
                 <p><?= esc_html__('Token saved. Verify the connection.', 'vedismm') ?>
                     <?php if ($admin): ?><a href="<?= esc_url(SettingsPage::url()) ?>"><?= esc_html__('Settings', 'vedismm') ?></a><?php endif; ?></p>
             <?php endif; ?>
+            <p><a href="https://vedismm.ru/app/audience" target="_blank" rel="noopener noreferrer"><?= esc_html__('View audience report', 'vedismm') ?></a></p>
             <p><?= esc_html__('The draft includes the title, text and post link. Choose networks and publishing time in VediSMM.', 'vedismm') ?></p>
             <label><input type="checkbox" name="vedismm_tracking[vk_message_button]" value="1"
                 aria-describedby="vedismm-vk-help" <?= checked($tracking['vk_message_button'] ?? false, true, false) ?>>
