@@ -31,6 +31,18 @@ final class SubmissionService
         $entityId = (int) ($post['ID'] ?? 0);
         $revision = (int) ($context['revision'] ?? 1);
         $tracking = is_array($context['tracking'] ?? null) ? $context['tracking'] : [];
+        // Only a draft may acquire a destination without an explicit selection.
+        $account = getenv('VEDISMM_VK_ACCOUNT_ID');
+        if ($account !== false && $account !== '') {
+            $ids = $targets['account_ids'] ?? [];
+            if (!preg_match('/^[1-9][0-9]{0,9}$/D', $account) || (string) (int) $account !== $account || (int) $account > 4294967295
+                || !empty($targets['group_ids'])
+                || ($ids !== [(int) $account] && $ids !== [$account]
+                    && ($ids !== [] || ($context['action'] ?? 'draft') !== 'draft'))) {
+                throw new RuntimeException('community_token_restricted', 403);
+            }
+            $targets['account_ids'] = [(int) $account];
+        }
         $draft = ContentMapper::fromPost($post, $targets, $tracking);
         $draftKey = Idempotency::forAction($this->installationId, 'post', $entityId, $revision, 'draft');
         // Two different unsaved editor states can share the same WordPress modification time.
@@ -57,6 +69,9 @@ final class SubmissionService
 
         if ($action === 'publish') {
             $publishKey = Idempotency::forAction($this->installationId, 'post', $entityId, $revision, 'publish');
+            if ($account !== false && $account !== '') {
+                $publishKey .= ':vk-' . $account;
+            }
             $publishResponse = $this->gateway->publish($draftId, $version, $publishKey);
             $publishData = is_array($publishResponse['body']['data'] ?? null) ? $publishResponse['body']['data'] : [];
 

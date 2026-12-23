@@ -4,7 +4,7 @@ Tags: social media, publishing, scheduling, autoposting, vedismm
 Requires at least: 7.0
 Tested up to: 7.0.2
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: MIT
 License URI: https://opensource.org/license/mit/
 
@@ -22,6 +22,9 @@ Connect to https://vedismm.ru/api/v1 using an API token. The connection check re
 4. Open a post or page and select Create draft in VediSMM. Open the resulting draft to choose your networks and publishing time.
 
 == Changelog ==
+
+= 1.5.1 =
+* Set VEDISMM_VK_ACCOUNT_ID on the server to use a token for one VK community. Use the connection ID from VediSMM.
 
 = 1.5.0 =
 * Connection settings, Russian translations, draft confirmation and a compact editor panel.
