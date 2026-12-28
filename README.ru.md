@@ -1,4 +1,4 @@
-# ВедиSMM для WordPress 1.5.1
+# ВедиSMM для WordPress 1.6.0
 
 Создайте черновик для соцсетей из записи или страницы WordPress. Нужны WordPress 7.0+, PHP 8.1+ и кабинет ВедиSMM. Плагин использует API https://vedismm.ru/api/v1.
 
