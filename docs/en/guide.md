@@ -1,4 +1,4 @@
-# VediSMM for WordPress 1.6.0
+# VediSMM for WordPress 1.7.0
 
 Create a VediSMM draft from a WordPress post or page. Requires WordPress 7.0+, PHP 8.1+ and a VediSMM account.
 
@@ -39,4 +39,8 @@ Create a draft and check its destination in VediSMM. This setting fills an empty
 All integration sessions and tokens in a workspace share 120 requests per minute and 3000 per hour. On HTTP 429, wait for `Retry-After`. [Access rules and examples](https://vedismm.ru/docs/api#vk-community-token)
 
 For Threads, check the individual destination in VediSMM. If sign-in has expired, reconnect through OAuth. Verify uncertain delivery in the profile before retrying.
+
+## RSS and Atom
+
+Open RSS setup in the plugin and sign in as the workspace owner. Verify the public HTTPS feed URL, destinations and examples. Start in draft mode. Disable automatic plugin submissions for the same content to prevent duplicates. Manage feeds at https://vedismm.ru/app/rss.
 <!-- vedismm:end -->

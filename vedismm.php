@@ -3,7 +3,7 @@
  * Plugin Name: VediSMM
  * Plugin URI: https://vedismm.ru/
  * Description: Create a VediSMM draft from a WordPress post or page. Choose networks and publishing time in VediSMM.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Author: VediSMM
  * License: MIT
  * Text Domain: vedismm
@@ -17,7 +17,7 @@ if (!defined('ABSPATH')) {
 }
 
 define('VEDISMM_FILE', __FILE__);
-define('VEDISMM_VERSION', '1.6.0');
+define('VEDISMM_VERSION', '1.7.0');
 
 spl_autoload_register(static function (string $class): void {
     $prefix = 'VediSMM\\WordPress\\';

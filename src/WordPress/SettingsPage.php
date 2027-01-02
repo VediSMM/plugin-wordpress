@@ -100,6 +100,20 @@ final class SettingsPage
         exit;
     }
 
+    private static function rssLink(): string
+    {
+        $url = 'https://vedismm.ru/app/rss?edit=1';
+        $feed = get_feed_link('rss2');
+        // Only offer a canonical, public site feed. Never pass a filtered or signed URL.
+        if (is_string($feed) && get_option('blog_public') === '1'
+            && $feed === home_url('/feed/')
+            && preg_match('~^https://(?:[a-z0-9-]+\.)+[a-z]{2,63}/feed/$~iD', $feed)
+            && filter_var($feed, FILTER_VALIDATE_URL)) {
+            $url .= '&feed=' . rawurlencode($feed);
+        }
+        return $url;
+    }
+
     public function render(): void
     {
         if (!current_user_can('manage_options')) {
@@ -143,6 +157,8 @@ final class SettingsPage
                     <button class="button" type="submit" name="operation" value="disconnect" formnovalidate><?= esc_html__('Disconnect', 'vedismm') ?></button>
                 <?php endif; ?></p>
             </form>
+            <p><a href="<?= esc_url(self::rssLink()) ?>" target="_blank" rel="noopener noreferrer"><?= esc_html__('Connect an RSS feed', 'vedismm') ?></a></p>
+            <p><?= esc_html__('Use your public WordPress posts feed, usually /feed/. To avoid duplicates, do not send the same posts through the plugin.', 'vedismm') ?></p>
             <h2><?= esc_html__('Create a draft', 'vedismm') ?></h2>
             <p><?= esc_html__('Open a post or page and choose Create draft in VediSMM in the editor panel. Saving in WordPress never sends anything to social networks.', 'vedismm') ?></p>
         </div>
